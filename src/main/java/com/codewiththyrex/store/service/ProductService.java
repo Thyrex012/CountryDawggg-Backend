@@ -6,6 +6,7 @@ import com.codewiththyrex.store.repository.ProductRepository;
 import com.codewiththyrex.store.repository.ProductStockRepository;
 import com.codewiththyrex.store.util.SkuGenerator;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -15,10 +16,14 @@ import java.util.Map;
 public class ProductService {
     private final ProductRepository productRepository;
     private final ProductStockRepository productStockRepository;
+    private final ImageStorageService imageStorageService;   // NEW
 
-    public ProductService(ProductRepository productRepository, ProductStockRepository productStockRepository) {
+    public ProductService(ProductRepository productRepository,
+                          ProductStockRepository productStockRepository,
+                          ImageStorageService imageStorageService) {   // NEW
         this.productRepository = productRepository;
         this.productStockRepository = productStockRepository;
+        this.imageStorageService = imageStorageService;
     }
 
     // --- CREATE ---
@@ -36,10 +41,28 @@ public class ProductService {
             ProductStock stock = new ProductStock();
             stock.setSize(size);
             stock.setStockQuantity(quantity);
-            product.addStock(stock);   // this is doing the double-sync work we just walked through
+            product.addStock(stock);
         });
 
-        return productRepository.save(product);  // cascade saves Product + all ProductStock rows in one call
+        return productRepository.save(product);
+    }
+
+    // --- IMAGE (NEW) ---
+
+    public Product uploadProductImage(Long id, MultipartFile file) {
+        Product product = getProductById(id);
+
+        // Upload first: if this throws, the DB row is untouched
+        String newKey = imageStorageService.upload(product.getSku(), file);
+
+        // If the extension changed (e.g. old .jpg, new .png), remove the orphaned old object
+        String oldKey = product.getImageKey();
+        if (oldKey != null && !oldKey.equals(newKey)) {
+            imageStorageService.delete(oldKey);
+        }
+
+        product.setImageKey(newKey);
+        return productRepository.save(product);
     }
 
     // --- READS ---
@@ -109,6 +132,4 @@ public class ProductService {
         product.setActive(true);
         return productRepository.save(product);
     }
-
-
 }

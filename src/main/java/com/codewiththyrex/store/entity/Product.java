@@ -43,6 +43,11 @@ public class Product {
     @Column(nullable = false)
     private boolean active = true;
 
+    // Object key in the R2 bucket, e.g. products/MEN-TSH-001.jpg.
+    // The public URL is built from this at response time (see ProductResponse).
+    @Column(name = "image_key")
+    private String imageKey;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
