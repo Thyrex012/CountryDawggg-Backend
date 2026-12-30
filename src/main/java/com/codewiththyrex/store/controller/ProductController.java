@@ -2,7 +2,6 @@ package com.codewiththyrex.store.controller;
 
 import com.codewiththyrex.store.dto.ProductResponse;
 import com.codewiththyrex.store.entity.*;
-import com.codewiththyrex.store.service.ImageStorageService;
 import com.codewiththyrex.store.service.ProductService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -18,92 +17,115 @@ import java.util.Map;
 public class ProductController {
 
     private final ProductService productService;
-    private final ImageStorageService imageStorageService;
 
-    public ProductController(ProductService productService, ImageStorageService imageStorageService) {
+    public ProductController(ProductService productService) {
         this.productService = productService;
-        this.imageStorageService = imageStorageService;
-    }
-
-    // Entity -> response (builds imageUrl from the stored key)
-    private ProductResponse toResponse(Product product) {
-        return ProductResponse.from(product, imageStorageService::publicUrlFor);
     }
 
     // GET /api/products
     @GetMapping
     public List<ProductResponse> getAllProducts() {
-        return productService.getAllProducts().stream().map(this::toResponse).toList();
+        return productService.getAllProducts();
+    }
+
+    // GET /api/products/active
+    @GetMapping("/active")
+    public List<ProductResponse> getAllActiveProducts() {
+        return productService.getAllActiveProducts();
     }
 
     // GET /api/products/5
     @GetMapping("/{id}")
     public ProductResponse getProductById(@PathVariable Long id) {
-        return toResponse(productService.getProductById(id));
+        return productService.getProductById(id);
     }
 
     // GET /api/products/search?keyword=shirt
     @GetMapping("/search")
     public List<ProductResponse> searchProducts(@RequestParam String keyword) {
-        return productService.searchProductsByName(keyword).stream().map(this::toResponse).toList();
+        return productService.searchProductsByName(keyword);
     }
 
     // POST /api/products
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ProductResponse createProduct(@RequestBody CreateProductRequest request) {
-        return toResponse(productService.createProduct(
+
+        return productService.createProduct(
                 request.name(),
                 request.description(),
                 request.price(),
                 request.gender(),
                 request.category(),
                 request.stock()
-        ));
+        );
     }
 
-    // POST /api/products/5/image  (multipart/form-data, field name "file")
-    @PostMapping(value = "/{id}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ProductResponse uploadImage(@PathVariable Long id, @RequestParam("file") MultipartFile file) {
-        return toResponse(productService.uploadProductImage(id, file));
+    // POST /api/products/5/image
+    @PostMapping(
+            value = "/{id}/image",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public ProductResponse uploadImage(
+            @PathVariable Long id,
+            @RequestParam("file") MultipartFile file) {
+
+        return productService.uploadProductImage(id, file);
     }
 
     // PUT /api/products/5
     @PutMapping("/{id}")
-    public ProductResponse updateProduct(@PathVariable Long id, @RequestBody UpdateProductRequest request) {
-        return toResponse(productService.updateProduct(
+    public ProductResponse updateProduct(
+            @PathVariable Long id,
+            @RequestBody UpdateProductRequest request) {
+
+        return productService.updateProduct(
                 id,
                 request.name(),
                 request.description(),
                 request.price()
-        ));
+        );
     }
 
-    // PATCH /api/products/5/stock  (body: { "size": "M", "quantity": 50 })
+    // PATCH /api/products/5/stock
     @PatchMapping("/{id}/stock")
-    public ProductStock updateStock(@PathVariable Long id, @RequestBody UpdateStockRequest request) {
-        return productService.updateStock(id, request.size(), request.quantity());
+    public ProductStock updateStock(
+            @PathVariable Long id,
+            @RequestBody UpdateStockRequest request) {
+
+        return productService.updateStock(
+                id,
+                request.size(),
+                request.quantity()
+        );
     }
 
-    // PATCH /api/products/5/stock/adjust  (body: { "size": "M", "delta": -3 })
+    // PATCH /api/products/5/stock/adjust
     @PatchMapping("/{id}/stock/adjust")
-    public ProductStock adjustStock(@PathVariable Long id, @RequestBody AdjustStockRequest request) {
-        return productService.adjustStock(id, request.size(), request.delta());
+    public ProductStock adjustStock(
+            @PathVariable Long id,
+            @RequestBody AdjustStockRequest request) {
+
+        return productService.adjustStock(
+                id,
+                request.size(),
+                request.delta()
+        );
     }
 
     // PATCH /api/products/5/deactivate
     @PatchMapping("/{id}/deactivate")
     public ProductResponse deactivateProduct(@PathVariable Long id) {
-        return toResponse(productService.deactivateProduct(id));
+        return productService.deactivateProduct(id);
     }
 
     // PATCH /api/products/5/activate
     @PatchMapping("/{id}/activate")
     public ProductResponse activateProduct(@PathVariable Long id) {
-        return toResponse(productService.activateProduct(id));
+        return productService.activateProduct(id);
     }
 
-    // --- Request body shapes (records) ---
+    // --- REQUEST BODY RECORDS ---
 
     public record CreateProductRequest(String name, String description, BigDecimal price, Gender gender, ClothingCategory category, Map<Size, Integer> stock) {}
 

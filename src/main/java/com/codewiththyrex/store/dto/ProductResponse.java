@@ -3,11 +3,9 @@ package com.codewiththyrex.store.dto;
 import com.codewiththyrex.store.entity.ClothingCategory;
 import com.codewiththyrex.store.entity.Gender;
 import com.codewiththyrex.store.entity.Product;
-import com.codewiththyrex.store.entity.ProductStock;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.function.Function;
 
 public record ProductResponse(
@@ -21,8 +19,7 @@ public record ProductResponse(
         boolean active,
         String imageUrl,
         LocalDateTime createdAt,
-        LocalDateTime updatedAt,
-        List<ProductStock> stock
+        LocalDateTime updatedAt
 ) {
     /** urlBuilder turns the stored image key into a public URL (null key -> null URL). */
     public static ProductResponse from(Product product, Function<String, String> urlBuilder) {
@@ -37,8 +34,7 @@ public record ProductResponse(
                 product.isActive(),
                 urlBuilder.apply(product.getImageKey()),
                 product.getCreatedAt(),
-                product.getUpdatedAt(),
-                product.getStock()
+                product.getUpdatedAt()
         );
     }
 }

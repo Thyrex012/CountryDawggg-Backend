@@ -18,6 +18,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     // Search products by name, case-insensitive, partial match
     List<Product> findByNameContainingIgnoreCase(String keyword);
 
+    List<Product> findByActiveTrue();
+
     long countByGenderAndCategory(Gender gender, ClothingCategory category);
 
     boolean existsByName(String name);
