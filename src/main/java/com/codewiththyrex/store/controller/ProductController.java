@@ -1,6 +1,7 @@
 package com.codewiththyrex.store.controller;
 
 import com.codewiththyrex.store.dto.ProductResponse;
+import com.codewiththyrex.store.dto.ProductStockResponse;
 import com.codewiththyrex.store.entity.*;
 import com.codewiththyrex.store.service.ProductService;
 import org.springframework.http.HttpStatus;
@@ -59,6 +60,12 @@ public class ProductController {
                 request.category(),
                 request.stock()
         );
+    }
+
+    // GET /api/products/83/stock
+    @GetMapping("/{id}/stock")
+    public ProductStockResponse getProductStock(@PathVariable Long id) {
+        return productService.getProductStock(id);
     }
 
     // POST /api/products/5/image
